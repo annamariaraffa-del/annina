@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Facciamo pace?</title>
+  <style>
+    :root{
+      --bgA:#ffd6e7;
+      --bgB:#ffeef6;
+      --bgC:#fff6fb;
+      --paper:#fff6f0;
+      --paper2:#ffe9dc;
+      --ink:#1b1b1b;
+      --muted:#5c5c5c;
+
+      --env:#ffb3c7;
+      --env2:#ff8fb1;
+      --env3:#ff6f9e;
+
+      --yes1:#42d77f;
+      --yes2:#18b865;
+      --no1:#ff5b76;
+      --no2:#e2335a;
+
+      --shadow: 0 22px 70px rgba(0,0,0,.25);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: #2b1d2b;
+      padding: 26px 14px;
+      background:
+        radial-gradient(1200px 700px at 20% 20%, rgba(255,105,180,.22), transparent 55%),
+        radial-gradient(900px 600px at 80% 35%, rgba(255,140,200,.22), transparent 55%),
+        linear-gradient(180deg, var(--bgA), var(--bgB), var(--bgC));
+      overflow-x:hidden;
+    }
+
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.22;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,111,158,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 35%, rgba(255,111,158,.25) 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 75%, rgba(255,111,158,.22) 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 80%, rgba(255,111,158,.18) 0 2px, transparent 3px);
+      filter: blur(.2px);
+    }
+
+    .scene{
+      width:min(560px, 92vw);
+      text-align:center;
+    }
+
+    .title{
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      margin: 0 0 8px;
+      color:#3a1731;
+    }
+    .hint{
+      margin: 0 0 18px;
+      color: rgba(58,23,49,.7);
+      font-size: 14px;
+      font-weight:600;
+    }
+
+    .stage{
+      position: relative;
+      height: 430px;
+      display:grid;
+      place-items:center;
+    }
+
+    .envelope-wrap{
+      position: relative;
+      width: 380px;
+      height: 260px;
+      filter: drop-shadow(var(--shadow));
+      transform: translateZ(0);
+    }
+
+    .card{
+      position:absolute;
+      left:50%;
+      transform: translateX(-50%);
+      width: 320px;
+      background: linear-gradient(180deg, var(--paper), var(--paper2));
+      color: var(--ink);
+      border-radius: 18px;
+      border: 1px solid rgba(0,0,0,.12);
+      padding: 18px 16px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.14);
+      text-align:center;
+    }
+
+    .card h2{
+      margin: 2px 0 8px;
+      font-size: 28px;
+      line-height:1.1;
+    }
+    .card p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height:1.5;
+    }
+
+    #card1{
+      top: -30px;
+      height: 170px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: 4px;
+      z-index: 1;
+      animation: floaty 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floaty{
+      0%,100%{ transform: translateX(-50%) translateY(0px); }
+      50%{ transform: translateX(-50%) translateY(-6px); }
+    }
+
+    #card2{
+      top: -10px;
+      opacity: 0;
+      pointer-events:none;
+      z-index: 3;
+      padding-bottom: 14px;
+    }
+
+    .kitty{
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,.12);
+      margin-top: 10px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.14);
+    }
+
+    .envelope{
+      position:absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--env), var(--env2));
+      border: 1px solid rgba(255,255,255,.35);
+      z-index: 2;
+    }
+
+    .pocket{
+      position:absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.06));
+      clip-path: polygon(0 40%, 50% 78%, 100% 40%, 100% 100%, 0 100%);
+      z-index: 2;
+    }
+
+    .left-fold, .right-fold{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, var(--env2), var(--env3));
+      opacity: .95;
+      z-index: 2;
+    }
+    .left-fold{ clip-path: polygon(0 0, 50% 50%, 0 100%); }
+    .right-fold{ clip-path: polygon(100% 0, 50% 50%, 100% 100%); }
+
+    .flap{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, var(--env3), var(--env2));
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 900ms cubic-bezier(.2,.9,.2,1);
+      z-index: 4;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+
+    .seal{
+      position:absolute;
+      left:50%;
+      top: 58%;
+      transform: translate(-50%,-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.45);
+      display:grid;
+      place-items:center;
+      z-index: 5;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,.5);
+    }
+    .seal span{ font-size: 18px; }
+
+    .btn-area{
+      position: relative;
+      width: min(520px, 92vw);
+      height: 110px;
+      margin: 12px auto 0;
+      border-radius: 22px;
+      background: rgba(255,255,255,.45);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 18px 50px rgba(0,0,0,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      padding: 14px;
+    }
+
+    button{
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+      color: white;
+      min-width: 132px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.16);
+      user-select:none;
+      touch-action: manipulation;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    .yes{
+      background: linear-gradient(180deg, var(--yes1), var(--yes2));
+      position: relative;
+      z-index: 2;
+      margin-right: 16px;
+    }
+
+    .no{
+      background: linear-gradient(180deg, var(--no1), var(--no2));
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%) scale(1);
+      z-index: 3;
+    }
+
+    .open .flap{ transform: rotateX(170deg); }
+    .open #card1{
+      opacity: 0;
+      transform: translateX(-50%) translateY(20px);
+      animation: none;
+      transition: opacity 300ms ease, transform 300ms ease;
+    }
+    .open #card2{
+      opacity: 1;
+      pointer-events:auto;
+      animation: pop 700ms cubic-bezier(.2,.9,.2,1) 120ms both;
+    }
+    @keyframes pop{
+      from{ transform: translateX(-50%) translateY(30px) scale(.96); }
+      to{ transform: translateX(-50%) translateY(-70px) scale(1); }
+    }
+
+    .final-note{
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(58,23,49,.75);
+      font-weight:700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts"></div>
+
+  <div class="scene" aria-live="polite">
+    <p class="title">Facciamo pace?✉️</p>
+    <p class="hint">Rispondi… 👀</p>
+
+    <div class="stage">
+      <div class="envelope-wrap" id="wrap">
+        <div class="card" id="card1" role="dialog" aria-label="Invito a fare pace">
+          <h2>facciamo pace?</h2>
+          <p>(giuro che lo dico col cuore)</p>
+        </div>
+
+        <div class="envelope" aria-hidden="true">
+          <div class="pocket"></div>
+          <div class="left-fold"></div>
+          <div class="right-fold"></div>
+          <div class="flap"></div>
+          <div class="seal"><span>💗</span></div>
+        </div>
+
+        <div class="card" id="card2" role="dialog" aria-label="Risposta dopo il sì">
+          <h2>Menomale, perché mi manchi</h2>
+
+          <img
+            class="kitty"
+            alt="Gattino super dolce"
+            src="https://i.pinimg.com/originals/f8/95/f6/f895f6bafb99ae5da675b324cfd3d078.gif"
+          />
+
+          <p style="margin-top:10px;">quando torni?🫶</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-area" id="btnArea">
+      <button class="yes" id="yesBtn" type="button">Sì ❤️</button>
+      <button class="no" id="noBtn" type="button">No 🙃</button>
+    </div>
+
+    <div class="final-note" id="note"></div>
+  </div>
+
+  <script>
+    const wrap = document.getElementById('wrap');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const area   = document.getElementById('btnArea');
+    const note   = document.getElementById('note');
+
+    let noScale = 1;
+    let escaped = 0;
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function placeNo(x, y){
+      const rect = area.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const pad = 10;
+      const maxX = rect.width - b.width - pad;
+      const maxY = rect.height - b.height - pad;
+      const left = clamp(x, pad, maxX);
+      const top  = clamp(y, pad, maxY);
+      noBtn.style.left = left + 'px';
+      noBtn.style.top  = top + 'px';
+      noBtn.style.transform = `scale(${noScale})`;
+    }
+
+    function randomEscape(){
+      if (noScale <= 0.14) return;
+      const rect = area.getBoundingClientRect();
+      const x = Math.random() * (rect.width - 10);
+      const y = Math.random() * (rect.height - 10);
+      placeNo(x, y);
+      escaped++;
+      if (escaped === 1) note.textContent = "Ehm… il “No” sta scappando 😅";
+      if (escaped === 3) note.textContent = "Ok basta, si è spaventato 😭";
+    }
+
+    function shrinkNo(){
+      noScale = noScale * 0.78;
+      noBtn.style.transform = `scale(${noScale})`;
+      const yesScale = Math.min(1.28, 1 + (1 - noScale) * 0.42);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      if (noScale <= 0.14){
+        noBtn.style.opacity = '0';
+        noBtn.style.pointerEvents = 'none';
+        note.textContent = "Ok… ora c’è solo una risposta 😌💗";
+      }
+    }
+
+    function initNoCenter(){
+      const rect = area.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      placeNo((rect.width - b.width)/2, (rect.height - b.height)/2);
+    }
+
+    noBtn.addEventListener('mouseenter', () => randomEscape());
+    noBtn.addEventListener('click', (e) => { e.preventDefault(); randomEscape(); shrinkNo(); });
+
+    area.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      const nb = noBtn.getBoundingClientRect();
+      const dx = Math.abs(t.clientX - (nb.left + nb.width/2));
+      const dy = Math.abs(t.clientY - (nb.top + nb.height/2));
+      if (dx < 110 && dy < 90) randomEscape();
+    }, {passive:true});
+
+    yesBtn.addEventListener('click', () => {
+      wrap.classList.add('open');
+      area.style.opacity = '0';
+      area.style.pointerEvents = 'none';
+      note.textContent = "💘";
+    });
+
+    window.addEventListener('load', initNoCenter);
+    window.addEventListener('resize', initNoCenter);
+  </script>
+</body>
+</html>
